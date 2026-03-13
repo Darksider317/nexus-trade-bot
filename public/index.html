@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nexus Trade Bot</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="container">
+      <header class="header">
+        <div class="brand">
+          <span class="brand-icon">N</span>
+          <div>
+            <div class="brand-title">NEXUS TRADE BOT <span class="brand-version">v1.0</span></div>
+            <div class="brand-subtitle" data-i18n="brand_subtitle">Polymarket execution console</div>
+          </div>
+        </div>
+        <div class="header-right">
+          <div id="modeIndicator" class="mode-indicator dry">
+            <span class="pulse"></span>
+            <span id="modeIndicatorText">DRY MODE</span>
+          </div>
+          <span id="clock" class="clock">--:--:-- UTC</span>
+          <div class="lang-switch">
+            <button id="langRuBtn" class="lang-btn" type="button">RU</button>
+            <button id="langEnBtn" class="lang-btn" type="button">EN</button>
+          </div>
+          <div class="header-actions">
+            <button id="dryBtn" class="btn btn-primary" type="button" data-i18n="btn_start_dry">Start Dry</button>
+            <button id="liveBtn" class="btn btn-danger" type="button" data-i18n="btn_start_live">Start Live</button>
+            <button id="stopBtn" class="btn btn-secondary" type="button" data-i18n="btn_stop">Stop</button>
+            <button id="openSettingsBtn" class="btn btn-secondary" type="button" data-i18n="btn_settings">Settings</button>
+          </div>
+        </div>
+      </header>
+
+      <section class="stats-grid">
+        <article class="stat-card">
+          <p class="stat-label" data-i18n="stat_status">Status</p>
+          <p id="statusValue" class="stat-value">IDLE</p>
+          <p id="statusSub" class="stat-sub">No active run</p>
+        </article>
+        <article class="stat-card">
+          <p class="stat-label" data-i18n="stat_markets_fetched">Markets Fetched</p>
+          <p id="marketsValue" class="stat-value">0</p>
+          <p id="candidatesSub" class="stat-sub">Candidates: 0</p>
+        </article>
+        <article class="stat-card">
+          <p class="stat-label" data-i18n="stat_budget_used">Budget Used</p>
+          <p id="budgetValue" class="stat-value">0%</p>
+          <p id="budgetSub" class="stat-sub">0 / 0</p>
+        </article>
+        <article class="stat-card">
+          <p class="stat-label" data-i18n="stat_executed_orders">Executed Orders</p>
+          <p id="ordersValue" class="stat-value">0</p>
+          <p id="runsSub" class="stat-sub">Runs: 0</p>
+        </article>
+      </section>
+
+      <section class="panels">
+        <article class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title" data-i18n="panel_scan_status">Scan Status</h2>
+            <span id="scanBadge" class="badge warning">Idle</span>
+          </div>
+          <div class="panel-content">
+            <div class="progress-wrap">
+              <div class="progress-head">
+                <span data-i18n="scan_market_scan">Market Scan</span>
+                <span id="scanProgressText" class="mono">0/0</span>
+              </div>
+              <div class="progress-bar">
+                <div id="scanProgressFill" class="progress-fill blue" style="width: 0%"></div>
+              </div>
+            </div>
+            <div class="metric-grid">
+              <div><span data-i18n="metric_started">Started:</span><strong id="startedAt">-</strong></div>
+              <div><span data-i18n="metric_loop">Loop:</span><strong id="loopState">off</strong></div>
+              <div><span data-i18n="metric_plan_size">Plan size:</span><strong id="plannedValue">0</strong></div>
+              <div><span data-i18n="metric_last_error">Last error:</span><strong id="errorState">none</strong></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title" data-i18n="panel_risk_metrics">Risk Metrics</h2>
+            <span id="riskBadge" class="badge success">Low Risk</span>
+          </div>
+          <div class="panel-content">
+            <div class="progress-wrap">
+              <div class="progress-head">
+                <span data-i18n="risk_budget_usage">Budget Usage</span>
+                <span id="budgetProgressText" class="mono">0 / 0</span>
+              </div>
+              <div class="progress-bar">
+                <div id="budgetProgressFill" class="progress-fill" style="width: 0%"></div>
+              </div>
+            </div>
+            <div class="metric-grid">
+              <div><span data-i18n="metric_max_orders_run">Max Orders/Run:</span><strong id="maxOrdersRunValue">0</strong></div>
+              <div><span data-i18n="metric_per_event">Per Event:</span><strong id="maxOrdersEventValue">0</strong></div>
+              <div><span data-i18n="metric_min_liquidity">Min Liquidity:</span><strong id="minLiqValue">0</strong></div>
+              <div><span data-i18n="metric_price_range">Price Range:</span><strong id="priceRangeValue">0 - 0</strong></div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section class="panel full">
+        <div class="panel-header">
+          <h2 class="panel-title" data-i18n="panel_found_opps">Found Opportunities</h2>
+          <span id="opportunitiesCount" class="panel-note">0 items</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="table_market">Market</th>
+                <th data-i18n="table_outcome">Outcome</th>
+                <th class="right" data-i18n="table_price">Price</th>
+                <th class="right" data-i18n="table_liquidity">Liquidity</th>
+                <th data-i18n="table_risk">Risk</th>
+              </tr>
+            </thead>
+            <tbody id="opportunitiesBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel full">
+        <div class="panel-header">
+          <h2 class="panel-title" data-i18n="panel_execution_plan">Execution Plan</h2>
+          <span id="executionSummary" class="panel-note">0 orders • 0 spent</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th data-i18n="table_market">Market</th>
+                <th data-i18n="table_outcome">Outcome</th>
+                <th class="right" data-i18n="table_price">Price</th>
+                <th class="right" data-i18n="table_size">Size</th>
+                <th class="right" data-i18n="table_notional">Notional</th>
+                <th data-i18n="table_status">Status</th>
+              </tr>
+            </thead>
+            <tbody id="executionBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="liveConfirmBox" class="confirm-box hidden">
+        <h3 id="liveConfirmTitle">LIVE MODE CONFIRMATION</h3>
+        <p id="liveConfirmText">
+          Будут отправлены реальные ордера. Введите <code>LIVE</code> для подтверждения запуска.
+        </p>
+        <div class="confirm-actions">
+          <input id="liveConfirmInput" type="text" placeholder="type LIVE" />
+          <button id="liveConfirmCancelBtn" class="btn btn-secondary" type="button" data-i18n="btn_cancel">Cancel</button>
+          <button id="liveConfirmExecuteBtn" class="btn btn-danger" type="button" data-i18n="btn_execute_live">Execute Live</button>
+        </div>
+      </section>
+
+      <section class="panel full">
+        <div class="panel-header">
+          <h2 class="panel-title" data-i18n="panel_realtime_logs">Real-time Logs</h2>
+          <span class="panel-note" data-i18n="panel_last_entries">Last 200 entries</span>
+        </div>
+        <div id="logs" class="logs"></div>
+      </section>
+    </div>
+
+    <div id="settingsModal" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-backdrop" id="settingsBackdrop"></div>
+      <div class="modal-panel">
+        <div class="modal-header">
+          <h2 data-i18n="settings_title">Settings</h2>
+          <button id="closeSettingsBtn" class="btn btn-secondary" type="button" data-i18n="btn_close">Close</button>
+        </div>
+        <p id="settingsNote" class="modal-note">
+          Все параметры бота и ключи настраиваются здесь. Поля с <span class="req">*</span> обязательны.
+        </p>
+        <form id="settingsForm" class="form-grid">
+          <label>
+            <span class="label-line"><span data-i18n="settings_min_price">Min Price</span> <span class="req">*</span><span class="hint-dot" data-tip-key="tip_min_price" tabindex="0">?</span></span>
+            <input type="number" step="0.0001" name="minPrice" required />
+          </label>
+          <label>
+            <span class="label-line"><span data-i18n="settings_max_price">Max Price</span> <span class="req">*</span><span class="hint-dot" data-tip-key="tip_max_price" tabindex="0">?</span></span>
+            <input type="number" step="0.0001" name="maxPrice" required />
+          </label>
+          <label>
+            <span class="label-line"><span data-i18n="settings_order_notional">Order Notional</span> <span class="req">*</span><span class="hint-dot" data-tip-key="tip_order_notional" tabindex="0">?</span></span>
+            <input type="number" step="0.01" name="orderNotional" required />
+          </label>
+          <label>
+            <span class="label-line"><span data-i18n="settings_max_total">Max Total Notional</span> <span class="req">*</span><span class="hint-dot" data-tip-key="tip_max_total" tabindex="0">?</span></span>
+            <input type="number" step="0.01" name="maxTotalNotional" required />
+          </label>
+          <label>
+            <span class="label-line"><span data-i18n="settings_max_orders_run">Max Orders/Run</span> <span class="req">*</span><span class="hint-dot" data-tip-key="tip_max_orders_run" tabindex="0">?</span></span>
+            <input type="number" step="1" name="maxOrdersPerRun" required />
+          </label>
+          <label>
+            <span class="label-line"><span data-i18n="settings_max_orders_event">Max Orders/Event</span> <span class="req">*</span><span class="hint-dot" data-tip-key="tip_max_orders_event" tabindex="0">?</span></span>
+            <input type="number" step="1" name="maxOrdersPerEvent" required />
+          </label>
+          <label>
+            <span class="label-line"><span data-i18n="settings_min_liquidity">Min Liquidity</span> <span class="req">*</span><span class="hint-dot" data-tip-key="tip_min_liquidity" tabindex="0">?</span></span>
+            <input type="number" step="1" name="minLiquidity" required />
+          </label>
+          <label>
+            <span class="label-line"><span data-i18n="settings_page_size">Page Size</span> <span class="req">*</span><span class="hint-dot" data-tip-key="tip_page_size" tabindex="0">?</span></span>
+            <input type="number" step="1" name="pageSize" required />
+          </label>
+          <label>
+            <span class="label-line"><span data-i18n="settings_pages">Pages</span> <span class="req">*</span><span class="hint-dot" data-tip-key="tip_pages" tabindex="0">?</span></span>
+            <input type="number" step="1" name="pages" required />
+          </label>
+          <label>
+            <span class="label-line"><span data-i18n="settings_poll_seconds">Poll Seconds</span> <span class="req">*</span><span class="hint-dot" data-tip-key="tip_poll_seconds" tabindex="0">?</span></span>
+            <input type="number" step="1" name="pollSeconds" required />
+          </label>
+          <label>
+            <span class="label-line"><span data-i18n="settings_seed">Seed</span> <span class="req">*</span><span class="hint-dot" data-tip-key="tip_seed" tabindex="0">?</span></span>
+            <input type="number" step="1" name="seed" required />
+          </label>
+          <label>
+            <span class="label-line"><span data-i18n="settings_chain_id">Chain ID</span> <span class="req">*</span><span class="hint-dot" data-tip-key="tip_chain_id" tabindex="0">?</span></span>
+            <input type="number" step="1" name="chainId" required />
+          </label>
+          <label>
+            <span class="label-line"><span data-i18n="settings_signature_type">Signature Type</span> <span class="req">*</span><span class="hint-dot" data-tip-key="tip_signature_type" tabindex="0">?</span></span>
+            <input type="number" step="1" name="signatureType" required />
+          </label>
+          <label>
+            <span class="label-line"><span data-i18n="settings_clob_host">CLOB Host</span> <span class="req">*</span><span class="hint-dot" data-tip-key="tip_clob_host" tabindex="0">?</span></span>
+            <input type="url" name="host" required />
+          </label>
+          <label>
+            <span class="label-line"><span data-i18n="settings_gamma_host">Gamma Host</span> <span class="req">*</span><span class="hint-dot" data-tip-key="tip_gamma_host" tabindex="0">?</span></span>
+            <input type="url" name="gammaHost" required />
+          </label>
+          <label>
+            <span class="label-line"><span data-i18n="settings_private_key">Private Key (for LIVE)</span><span class="hint-dot" data-tip-key="tip_private_key" tabindex="0">?</span></span>
+            <input type="password" name="privateKey" autocomplete="off" />
+          </label>
+          <label>
+            <span class="label-line"><span data-i18n="settings_funder">Funder Wallet (for LIVE)</span><span class="hint-dot" data-tip-key="tip_funder" tabindex="0">?</span></span>
+            <input type="text" name="funder" autocomplete="off" />
+          </label>
+        </form>
+        <section class="settings-example">
+          <h3 id="settingsExampleTitle" data-i18n="settings_example_title">Example Setup</h3>
+          <div id="settingsExampleBody" class="settings-example-body"></div>
+        </section>
+        <div class="modal-footer">
+          <span id="settingsStatus" class="modal-status">Not saved</span>
+          <button id="saveSettingsBtn" class="btn btn-primary" type="button" data-i18n="btn_save_settings">Save Settings</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="/app.js" defer></script>
+  </body>
+</html>

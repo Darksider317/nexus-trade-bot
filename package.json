@@ -1,0 +1,31 @@
+{
+  "name": "nexus-trade-bot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Polymarket low-price outcome bot (TypeScript)",
+  "scripts": {
+    "bot:dry": "tsx src/bot.ts",
+    "bot:live": "tsx src/bot.ts --live",
+    "ui": "tsx src/server.ts",
+    "start:ui": "node dist/server.js",
+    "build": "tsc -p tsconfig.json",
+    "check": "tsc --noEmit -p tsconfig.json",
+    "start": "node dist/bot.js"
+  },
+  "dependencies": {
+    "@ethersproject/wallet": "^5.7.0",
+    "@polymarket/clob-client": "^5.8.0",
+    "commander": "^14.0.1",
+    "dotenv": "^17.2.3",
+    "express": "^5.1.0",
+    "pino": "^10.0.0",
+    "pino-pretty": "^13.1.2",
+    "zod": "^4.1.11"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.3",
+    "@types/node": "^24.5.2",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.2"
+  }
+}
