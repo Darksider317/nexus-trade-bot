@@ -1,12 +1,18 @@
 # nexus-trade-bot
 
+[![CI](https://github.com/Darksider317/nexus-trade-bot/actions/workflows/ci.yml/badge.svg)](https://github.com/Darksider317/nexus-trade-bot/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](./LICENSE)
+
 TypeScript/npm бот для стратегии массовой покупки дешёвых исходов на Polymarket.
+
+Публичный репозиторий: [github.com/Darksider317/nexus-trade-bot](https://github.com/Darksider317/nexus-trade-bot)
 
 ## Риск и ограничения
 
 - Стратегия очень рискованная: даже при большом количестве ставок можно быстро уйти в минус.
 - `--live` включайте только после нескольких dry-run прогонов.
 - Учитывайте комиссии, проскальзывание, лимиты API и юридические ограничения в вашей стране.
+- Проект не является финансовой рекомендацией и не аффилирован с Polymarket.
 
 ## Что делает бот
 
@@ -28,6 +34,15 @@ TypeScript/npm бот для стратегии массовой покупки 
 
 ```bash
 npm install
+```
+
+## Быстрый старт
+
+```bash
+npm install
+copy .env.example .env
+npm run check
+npm run bot:dry -- --pages 1 --page-size 50 --max-orders-per-run 5 --max-total-notional 25
 ```
 
 ## Настройка
@@ -145,3 +160,15 @@ API (локально):
   - `BOT_PAGES`
   - `BOT_POLL_SECONDS`
   - `BOT_SEED`
+
+## GitHub Actions
+
+Workflow `CI` автоматически запускается на `push` в `main` и на каждом `pull_request`:
+
+- `npm ci`
+- `npm run check`
+- `npm run build`
+
+## Лицензия
+
+MIT, файл [LICENSE](./LICENSE).
